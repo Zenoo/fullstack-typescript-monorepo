@@ -1,4 +1,6 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, {
+  useCallback, useEffect, useState,
+} from 'react';
 
 /* GETTER PARAMS MUST BE MEMOIZED */
 const useStateAsync = <State, Params>(
@@ -14,26 +16,38 @@ const useStateAsync = <State, Params>(
 
   useEffect(() => {
     let isSubscribed = true;
-    getter(getterParams).then((data) => {
-      if (isSubscribed) {
-        setState(data);
-      }
-    }).catch((error) => {
-      console.error(error);
-    });
-    return () => { isSubscribed = false; };
+
+    getter(getterParams)
+      .then(data => {
+        if (isSubscribed) {
+          setState(data);
+        }
+      })
+      .catch(error => {
+        console.error(error);
+      });
+
+    return () => {
+      isSubscribed = false;
+    };
   }, [getter, getterParams]);
 
   const reload = useCallback(() => {
     let isSubscribed = true;
-    getter(getterParams).then((data) => {
-      if (isSubscribed) {
-        setState(data);
-      }
-    }).catch((error) => {
-      console.error(error);
-    });
-    return () => { isSubscribed = false; };
+
+    getter(getterParams)
+      .then(data => {
+        if (isSubscribed) {
+          setState(data);
+        }
+      })
+      .catch(error => {
+        console.error(error);
+      });
+
+    return () => {
+      isSubscribed = false;
+    };
   }, [getter, getterParams]);
 
   return {

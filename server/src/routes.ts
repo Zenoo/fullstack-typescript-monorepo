@@ -1,59 +1,54 @@
-/* eslint-disable @typescript-eslint/no-misused-promises */
-import { PrismaClient } from '@fullstack-typescript-monorepo/prisma';
-import { Express, Request, Response } from 'express';
-import path from 'path';
-import Home from './controllers/Home';
-import Records from './controllers/Records';
-import Requests from './controllers/Requests';
-import Users from './controllers/Users';
+import type { Database } from './database.js';
+import type { Router } from 'express';
+import Home from './controllers/Home.js';
+import Records from './controllers/Records.js';
+import Requests from './controllers/Requests.js';
+import Users from './controllers/Users.js';
+import { requestLock } from './middleware/requestLock.js';
 
-// Get client index.html
-const CLIENT_INDEX = path.join(__dirname, '..', '..', 'client', 'build', 'index.html');
+const initRoutes = (app: Router, prisma: Database) => {
+  app.get('/', (_req, res) =>
+    res.status(200).send({
+      message: 'server is running!',
+    }),
+  );
 
-const initRoutes = (app: Express, prisma: PrismaClient) => {
-  app.get('/api', (req: Request, res: Response) => res.status(200).send({
-    message: 'server is running!',
-  }));
+  app.post('/user/authenticate', Users.authenticate(prisma));
+  app.post('/user/reset-password', Users.resetPassword(prisma));
+  app.post('/user/send-password-reset-mail', Users.sendPasswordResetEmail(prisma));
+  app.post('/user/reset-code-check', Users.checkResetCodeValidity(prisma));
+  app.use(requestLock(prisma));
 
   // Home
-  app.get('/api/home/stats', Home.stats(prisma));
+  app.get('/home/stats', Home.stats(prisma));
 
   // User
-  app.post('/api/user/authenticate', Users.authenticate(prisma));
-  app.post('/api/user/reset-password', Users.resetPassword(prisma));
-  app.post('/api/user/list', Users.list(prisma));
-  app.get('/api/user/all/csv', Users.getAllAsCsv(prisma));
-  app.put('/api/user', Users.insert(prisma));
-  app.post('/api/user/:id/get', Users.get(prisma));
-  app.post('/api/user/table', Users.table(prisma));
-  app.post('/api/user/:id/update', Users.update(prisma));
-  app.delete('/api/user/:id', Users.delete(prisma));
-  app.post('/api/user/:id/change-password', Users.changePassword(prisma));
-  app.get('/api/user/:login/send-password-reset-mail', Users.sendPasswordResetEmail(prisma));
-  app.get('/api/user/:login/reset-code-check', Users.checkResetCodeValidity(prisma));
+  app.post('/user/list', Users.list(prisma));
+  app.get('/user/all/csv', Users.getAllAsCsv(prisma));
+  app.put('/user', Users.insert(prisma));
+  app.post('/user/:id/get', Users.get(prisma));
+  app.post('/user/table', Users.table(prisma));
+  app.post('/user/:id/update', Users.update(prisma));
+  app.delete('/user/:id', Users.delete(prisma));
+  app.post('/user/:id/change-password', Users.changePassword(prisma));
 
   // Record
-  app.post('/api/record/list', Records.list(prisma));
-  app.get('/api/record/all/csv', Records.getAllAsCsv(prisma));
-  app.put('/api/record', Records.insert(prisma));
-  app.post('/api/record/:id/get', Records.get(prisma));
-  app.post('/api/record/table', Records.table(prisma));
-  app.post('/api/record/:id/update', Records.update(prisma));
-  app.delete('/api/record/:id', Records.delete(prisma));
+  app.post('/record/list', Records.list(prisma));
+  app.get('/record/all/csv', Records.getAllAsCsv(prisma));
+  app.put('/record', Records.insert(prisma));
+  app.post('/record/:id/get', Records.get(prisma));
+  app.post('/record/table', Records.table(prisma));
+  app.post('/record/:id/update', Records.update(prisma));
+  app.delete('/record/:id', Records.delete(prisma));
 
   // Request
-  app.post('/api/request/list', Requests.list(prisma));
-  app.get('/api/request/all/csv', Requests.getAllAsCsv(prisma));
-  app.put('/api/request', Requests.insert(prisma));
-  app.post('/api/request/:id/get', Requests.get(prisma));
-  app.post('/api/request/table', Requests.table(prisma));
-  app.post('/api/request/:id/update', Requests.update(prisma));
-  app.delete('/api/request/:id', Requests.delete(prisma));
-
-  // Client index
-  app.get('*', (req, res) => {
-    res.sendFile(CLIENT_INDEX);
-  });
+  app.post('/request/list', Requests.list(prisma));
+  app.get('/request/all/csv', Requests.getAllAsCsv(prisma));
+  app.put('/request', Requests.insert(prisma));
+  app.post('/request/:id/get', Requests.get(prisma));
+  app.post('/request/table', Requests.table(prisma));
+  app.post('/request/:id/update', Requests.update(prisma));
+  app.delete('/request/:id', Requests.delete(prisma));
 };
 
 export default initRoutes;

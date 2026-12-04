@@ -1,9 +1,8 @@
 import { createTheme } from '@mui/material';
-import { enUS } from '@mui/x-data-grid';
-import { enUS as pickersEnUS } from '@mui/x-date-pickers';
+import { enUS as pickersEnUS } from '@mui/x-date-pickers/locales';
 import { enUS as coreEnUS } from '@mui/material/locale';
-import ThemeOptions from './ThemeOptions';
 import { FontStyle } from '@mui/material/styles/createTypography';
+import ThemeOptions from './ThemeOptions';
 
 interface TypeTransition {
   time: string;
@@ -21,16 +20,16 @@ declare module '@mui/material/styles' {
   }
 
   interface Palette {
-    transition: TypeTransition,
-    scrollbar: TypeScrollbar
+    transition: TypeTransition;
+    scrollbar: TypeScrollbar;
   }
   interface PaletteOptions {
-    transition: TypeTransition,
-    scrollbar: TypeScrollbar
+    transition: TypeTransition;
+    scrollbar: TypeScrollbar;
   }
   interface Typography {
-    largeTextBackground: FontStyle
-    tinyTextBackground: FontStyle
+    largeTextBackground: FontStyle;
+    tinyTextBackground: FontStyle;
   }
 }
 
@@ -42,7 +41,6 @@ const theme = createTheme(
       mode: 'light',
     },
   },
-  enUS,
   pickersEnUS,
   coreEnUS,
 );

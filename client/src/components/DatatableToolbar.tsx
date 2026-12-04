@@ -1,6 +1,12 @@
 import { Delete, IosShare } from '@mui/icons-material';
 import { Button } from '@mui/material';
-import { GridToolbarColumnsButton, GridToolbarContainer, GridToolbarContainerProps, GridToolbarDensitySelector, GridToolbarFilterButton } from '@mui/x-data-grid';
+import {
+  GridToolbarColumnsButton,
+  GridToolbarContainer,
+  GridToolbarContainerProps,
+  GridToolbarDensitySelector,
+  GridToolbarFilterButton,
+} from '@mui/x-data-grid';
 import React, { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAlert } from '../hooks/useAlert';
@@ -18,53 +24,59 @@ export interface DatatableToolbarProps extends GridToolbarContainerProps {
   empty?: () => Promise<never>;
 }
 
-const DatatableToolbar = ({
+function DatatableToolbar({
   globalCsvExport,
   importMethod,
   reload,
   empty,
   ...rest
-}: DatatableToolbarProps) => {
+}: DatatableToolbarProps) {
   const { t } = useTranslation('table');
   const Loader = useLoader();
   const Alert = useAlert();
   const Confirm = useConfirm();
 
-  const uploadFile = useCallback(async ([file]: File[]) => {
-    if (!importMethod) {
-      return;
-    }
+  const uploadFile = useCallback(
+    ([file]: File[]) => {
+      if (!importMethod) {
+        return;
+      }
 
-    Loader.open();
-    const data = new FormData();
-    data.set('file', file, file.name);
+      Loader.open();
+      const data = new FormData();
 
-    await importMethod(data).then(() => {
-      Alert.open('success', t('importSuccess'));
-    }).catch(catchError(Alert));
+      data.set('file', file, file.name);
 
-    reload();
-    Loader.close();
-  }, [Alert, Loader, importMethod, reload, t]);
+      importMethod(data)
+        .then(() => {
+          Alert.open('success', t('importSuccess'));
+        })
+        .catch(catchError(Alert))
+        .finally(() => {
+          reload();
+          Loader.close();
+        });
+    },
+    [Alert, Loader, importMethod, reload, t],
+  );
 
   const confirmEmpty = useCallback(() => {
     if (!empty) {
       return;
     }
 
-    Confirm.open(
-      t('emptyTable'),
-      t('emptyTableDescription'),
-      () => {
-        Loader.open();
-        empty().then(() => {
+    Confirm.open(t('emptyTable'), t('emptyTableDescription'), () => {
+      Loader.open();
+      empty()
+        .then(() => {
           Alert.open('success', t('emptySuccess'));
           reload();
-        }).catch(catchError(Alert)).finally(() => {
+        })
+        .catch(catchError(Alert))
+        .finally(() => {
           Loader.close();
         });
-      },
-    );
+    });
   }, [Alert, Confirm, Loader, empty, reload, t]);
 
   return (
@@ -80,14 +92,18 @@ const DatatableToolbar = ({
           title={t('import')}
           options={{ maxFiles: 1 }}
         >
-          <Button size="small" startIcon={<IosShare />}>{t('import')}</Button>
+          <Button size="small" startIcon={<IosShare />}>
+            {t('import')}
+          </Button>
         </DropzoneDialog>
       )}
       {empty && (
-        <Button size="small" onClick={confirmEmpty} startIcon={<Delete />}>{t('empty')}</Button>
+        <Button size="small" onClick={confirmEmpty} startIcon={<Delete />}>
+          {t('empty')}
+        </Button>
       )}
     </GridToolbarContainer>
   );
-};
+}
 
 export default DatatableToolbar;

@@ -67,3 +67,7 @@ typings/
 lib/
 
 *.tsbuildinfo
+
+/prisma/generated/
+/.npm/
+/.pnpm-store/

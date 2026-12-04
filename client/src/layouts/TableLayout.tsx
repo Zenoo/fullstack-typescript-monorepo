@@ -1,6 +1,10 @@
 import { PrismaInclude } from '@fullstack-typescript-monorepo/core';
-import { Box, BoxProps, Button, ButtonGroup, Paper } from '@mui/material';
-import { DataGridProps, GridRowId } from '@mui/x-data-grid';
+import {
+  Box, BoxProps, Button, ButtonGroup, Paper,
+} from '@mui/material';
+import {
+  DataGridProps, GridRowId, GridRowSelectionModel,
+} from '@mui/x-data-grid';
 import React, { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import ActionsTable from '../components/ActionsTable';
@@ -11,22 +15,26 @@ import { useAuth } from '../hooks/useAuth';
 import { useLoader } from '../hooks/useLoader';
 import catchError from '../utils/catchError';
 
-interface TableOptions extends Omit<DataGridProps, 'rows'> {
-  options?: Omit<DataGridProps, 'columns' | 'rows'>;
+interface TableOptions<Row extends WithId> extends Omit<DataGridProps<Row>, 'rows'> {
+  options?: Omit<DataGridProps<Row>, 'columns' | 'rows'>;
 }
 
-interface TableLayoutProps<DataType, Model> {
+interface TableLayoutProps<DataType extends WithId, Model extends WithId> {
   include?: PrismaInclude;
   getter: (
     state: TableState,
-    include?: PrismaInclude,
-  ) => Promise<{ data: Model[], count: number }>;
-  setter?: (id: number, data: Partial<DataType>, include?: object) => Promise<Model>;
+    include?: PrismaInclude
+  ) => Promise<{data: Model[]; count: number}>;
+  setter?: (
+    id: number,
+    data: Partial<DataType>,
+    include?: object
+  ) => Promise<Model>;
   mapper?: (rows: Model) => DataType;
   add?: () => void;
   edit?: (id: number) => void;
   remove?: (id: number) => Promise<never>;
-  tableOptions: TableOptions;
+  tableOptions: TableOptions<DataType>;
   additionalButtons?: React.ReactNode;
   model?: string;
   importMethod?: (data: FormData) => Promise<never>;
@@ -39,7 +47,7 @@ interface TableLayoutProps<DataType, Model> {
 /**
  * Datatable component
  */
-const TableLayout = <DataType extends WithId, Model extends WithId>({
+function TableLayout<DataType extends WithId, Model extends WithId>({
   include,
   getter,
   setter,
@@ -56,7 +64,7 @@ const TableLayout = <DataType extends WithId, Model extends WithId>({
   empty,
   sx,
   ...rest
-}: TableLayoutProps<DataType, Model>) => {
+}: TableLayoutProps<DataType, Model>) {
   const Loader = useLoader();
   const Alert = useAlert();
   const { authed } = useAuth();
@@ -69,50 +77,70 @@ const TableLayout = <DataType extends WithId, Model extends WithId>({
   /**
    * Hack to reload data on delete
    */
-  const handleGetter = useCallback((params: TableState) => {
-    if (authed) {
-      return getter(params, include).then((response) => ({
-        data: response.data.map((item) => ({
-          deleted, // Hack to force data reload on deletion, useless server-side
-          ...mapper ? mapper(item) : item as unknown as DataType,
-        })),
-        count: response.count,
-      })).catch((response: string) => {
-        catchError(Alert)(response);
-        return ({ data: [], count: 0 });
+  const handleGetter = useCallback(
+    (params: TableState) => {
+      if (authed) {
+        return getter(params, include)
+          .then(response => ({
+            data: response.data.map(item => ({
+              deleted, // Hack to force data reload on deletion, useless server-side
+              ...(mapper ? mapper(item) : (item as unknown as DataType)),
+            })),
+            count: response.count,
+          }))
+          .catch((response: string) => {
+            catchError(Alert)(response);
+
+            return {
+              data: [],
+              count: 0,
+            };
+          });
+      }
+
+      return Promise.resolve({
+        data: [],
+        count: 0,
       });
-    }
-    return Promise.resolve({ data: [], count: 0 });
-  }, [Alert, authed, deleted, getter, include, mapper]);
+    },
+    [Alert, authed, deleted, getter, include, mapper],
+  );
 
   // Update actions table on setter call
-  const handleSetter = useCallback((
-    id: number,
-    data: Partial<DataType>,
-  ) => new Promise<Model>((resolve, reject) => {
-    if (setter) {
-      setter(id, data, include).then((response) => {
-        resolve(response);
-        setNewRecord((prev) => prev + 1);
-      }).catch(reject);
-    } else {
-      reject();
-    }
-  }), [include, setter]);
+  const handleSetter = useCallback(
+    (id: number, data: Partial<DataType>) =>
+      new Promise<Model>((resolve, reject) => {
+        if (setter) {
+          setter(id, data, include)
+            .then(response => {
+              resolve(response);
+              setNewRecord(prev => prev + 1);
+            })
+            .catch(reject);
+        } else {
+          reject();
+        }
+      }),
+    [include, setter],
+  );
 
   // Enable/disable buttons based on row selection
-  const handleSelection = useCallback((data: GridRowId[]) => {
-    setSelectedRows(data);
+  const handleSelection = useCallback((data: GridRowSelectionModel) => {
+    setSelectedRows([...data.ids]);
   }, []);
 
   // Add button
   const handleAdd = useCallback(() => {
-    if (add) add();
+    if (add) {
+      add();
+    }
   }, [add]);
 
   // Edit button
   const handleEdit = useCallback(() => {
-    if (edit) edit(+selectedRows[0]);
+    if (edit) {
+      edit(+selectedRows[0]);
+    }
   }, [edit, selectedRows]);
 
   // Delete button
@@ -120,34 +148,34 @@ const TableLayout = <DataType extends WithId, Model extends WithId>({
     if (remove) {
       Loader.open();
       const deletions: Promise<unknown>[] = [];
-      selectedRows.forEach((featureToDelete) => {
+
+      selectedRows.forEach(featureToDelete => {
         deletions.push(remove(+featureToDelete));
       });
-      Promise.all(deletions).then(() => {
-        // Force reload the table data
-        setDeleted(deleted + 1);
-        // Reload actions table
-        setNewRecord((prev) => prev + 1);
-        Loader.close();
-      }).catch((response: string) => {
-        catchError(Alert)(response);
-        Loader.close();
-      });
+      Promise.all(deletions)
+        .then(() => {
+          // Force reload the table data
+          setDeleted(deleted + 1);
+          // Reload actions table
+          setNewRecord(prev => prev + 1);
+          Loader.close();
+        })
+        .catch((response: string) => {
+          catchError(Alert)(response);
+          Loader.close();
+        });
     }
   }, [Alert, Loader, deleted, remove, selectedRows]);
 
   return (
     <Box sx={sx}>
       {(add || edit || remove) && (
-        <ButtonGroup
-          sx={{ mb: 2, mr: 2 }}
-          variant="contained"
-        >
+        <ButtonGroup sx={{
+          mb: 2,
+          mr: 2,
+        }} variant="contained">
           {add && (
-            <Button
-              color="primary"
-              onClick={handleAdd}
-            >
+            <Button color="primary" onClick={handleAdd}>
               {t('add')}
             </Button>
           )}
@@ -171,17 +199,14 @@ const TableLayout = <DataType extends WithId, Model extends WithId>({
           )}
         </ButtonGroup>
       )}
-      {additionalButtons && (
-        <Box sx={{ mb: 2 }}>
-          {additionalButtons}
-        </Box>
-      )}
+      {additionalButtons && <Box sx={{ mb: 2 }}>{additionalButtons}</Box>}
       <Paper sx={{ display: 'flex' }}>
         <Box sx={{ flexGrow: 1 }}>
           {authed && (
             <Datatable<DataType, Model>
               {...tableOptions}
-              onSelectionModelChange={handleSelection}
+              onRowSelectionModelChange={handleSelection}
+              onRowDoubleClick={edit ? row => edit(Number(row.id)) : undefined}
               getter={handleGetter}
               setter={setter ? handleSetter : undefined}
               globalCsvExport={globalCsvExport}
@@ -201,6 +226,6 @@ const TableLayout = <DataType extends WithId, Model extends WithId>({
       )}
     </Box>
   );
-};
+}
 
 export default TableLayout;

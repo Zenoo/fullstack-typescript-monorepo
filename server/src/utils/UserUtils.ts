@@ -1,30 +1,15 @@
-import { User } from '@fullstack-typescript-monorepo/prisma';
-import moment from 'moment';
+import { randomBytes } from 'node:crypto';
 
-/**
- * Get the token expiration date
- * @param user
- */
-const getTokenExpiration = (user: User) => {
-  // Set yesterday as the expiration date
-  const expired = moment().subtract(1, 'day');
+const sevenDays = 7 * 24 * 60 * 60 * 1000;
 
-  // No token, automatically expired
-  if (!user.connexionToken) {
-    return expired;
-  }
+export function createSessionToken() {
+  const expiresAt = new Date(Date.now() + sevenDays).toISOString();
 
-  // Base 64 decode the token
-  const decodedToken = Buffer.from(user.connexionToken, 'base64').toString();
+  return Buffer.from(`${randomBytes(32).toString('hex')}|${expiresAt}`).toString('base64');
+}
 
-  // Malformed token, automatically expired
-  if (!decodedToken.includes('|')) {
-    return expired;
-  }
+export function isSessionTokenActive(token: string) {
+  const [, expiresAt] = Buffer.from(token, 'base64').toString().split('|');
 
-  return moment(decodedToken.split('|')[1]);
-};
-
-export default {
-  getTokenExpiration,
-};
+  return Boolean(expiresAt && Date.parse(expiresAt) > Date.now());
+}

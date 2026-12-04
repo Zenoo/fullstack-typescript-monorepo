@@ -1,9 +1,23 @@
-import { Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle } from '@mui/material';
-import React, { useCallback, useContext, useMemo, useState } from 'react';
+import {
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogContentText,
+  DialogTitle,
+} from '@mui/material';
+import React, {
+  useCallback, useContext, useMemo, useState,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 
 interface ConfirmContextInterface {
-  open: (title: string, content: string, onAccept?: () => void, onCancel?: () => void) => void;
+  open: (
+    title: string,
+    content: string,
+    onAccept?: () => void,
+    onCancel?: () => void
+  ) => void;
 }
 
 const ConfirmContext = React.createContext<ConfirmContextInterface>({
@@ -14,6 +28,7 @@ const ConfirmContext = React.createContext<ConfirmContextInterface>({
 
 export const useConfirm = () => {
   const context = useContext(ConfirmContext);
+
   return context;
 };
 
@@ -28,59 +43,69 @@ interface ConfirmParams {
   onCancel?: () => void;
 }
 
-export const ConfirmProvider = ({ children }: ConfirmProviderProps) => {
+export function ConfirmProvider({ children }: ConfirmProviderProps) {
   const { t } = useTranslation();
 
   const [open, setOpen] = useState(false);
+
   const [params, setParams] = useState<ConfirmParams>({
     title: '',
-    content: ''
+    content: '',
   });
 
   // Accept action
   const accept = useCallback(() => {
     setOpen(false);
-    if (params.onAccept) params.onAccept();
+
+    if (params.onAccept) {
+      params.onAccept();
+    }
   }, [params]);
 
   // Cancel action
   const cancel = useCallback(() => {
     setOpen(false);
-    if (params.onCancel) params.onCancel();
+
+    if (params.onCancel) {
+      params.onCancel();
+    }
   }, [params]);
 
   // Open dialog
-  const handleOpen = useCallback((
-    title: string,
-    content: string,
-    onAccept?: () => void,
-    onCancel?: () => void
-  ) => {
-    setParams({
-      title,
-      content,
-      onAccept,
-      onCancel,
-    });
-    setOpen(true);
-  }, []);
+  const handleOpen = useCallback(
+    (
+      title: string,
+      content: string,
+      onAccept?: () => void,
+      onCancel?: () => void,
+    ) => {
+      setParams({
+        title,
+        content,
+        onAccept,
+        onCancel,
+      });
+      setOpen(true);
+    },
+    [],
+  );
 
   // Close dialog
   const handleClose = useCallback(() => {
     setOpen(false);
   }, []);
 
-  const methods = useMemo(() => ({
-    open: handleOpen,
-  }), [handleOpen]);
+  const methods = useMemo(
+    () => ({
+      open: handleOpen,
+    }),
+    [handleOpen],
+  );
 
   return (
     <ConfirmContext.Provider value={methods}>
       {children}
-      <Dialog
-        open={open}
-        onClose={handleClose}
-      >
+      <Dialog open={open} onClose={handleClose}>
         <DialogTitle>{params.title}</DialogTitle>
         <DialogContent>
           <DialogContentText>{params.content}</DialogContentText>
@@ -105,4 +130,4 @@ export const ConfirmProvider = ({ children }: ConfirmProviderProps) => {
       </Dialog>
     </ConfirmContext.Provider>
   );
-};
+}

@@ -1,15 +1,12 @@
-import { PrismaClient } from '@fullstack-typescript-monorepo/prisma';
+import type { Database } from '../database.js';
 import { Request, Response } from 'express';
-import auth from '../utils/auth';
-import sendError from '../utils/sendError';
+import auth from '../utils/auth.js';
+import sendError from '../utils/sendError.js';
 
 /**
  * Get home stats
  */
-const stats = (prisma: PrismaClient) => async (
-  req: Request,
-  res: Response,
-) => {
+const stats = (prisma: Database) => async (req: Request, res: Response) => {
   try {
     await auth(prisma, req);
 

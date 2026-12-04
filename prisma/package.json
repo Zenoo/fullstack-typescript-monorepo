@@ -1,6 +1,10 @@
 {
   "name": "@fullstack-typescript-monorepo/prisma",
-  "main": "index.js",
-  "types": "index.d.ts",
-  "browser": "index-browser.js"
+  "version": "1.4.0",
+  "private": true,
+  "exports": {
+    "types": "./generated/index.d.ts",
+    "browser": "./generated/index-browser.js",
+    "default": "./generated/index.js"
+  }
 }

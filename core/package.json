@@ -1,12 +1,12 @@
 {
   "name": "@fullstack-typescript-monorepo/core",
   "version": "1.4.0",
-  "main": "lib/index.js",
   "scripts": {
-    "compile": "tsc"
+    "compile": "tsc -b"
   },
-  "types": "lib/index.d.ts",
-  "devDependencies": {
-    "typescript": "^4.9.4"
+  "type": "module",
+  "exports": {
+    "types": "./lib/index.d.ts",
+    "default": "./lib/index.js"
   }
 }

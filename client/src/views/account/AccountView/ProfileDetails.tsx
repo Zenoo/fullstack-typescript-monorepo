@@ -1,7 +1,19 @@
 import { DEFAULT_LANGUAGE } from '@fullstack-typescript-monorepo/core';
 import { Lang } from '@fullstack-typescript-monorepo/prisma';
 import { LoadingButton } from '@mui/lab';
-import { Box, Card, CardContent, CardHeader, Divider, FormControl, Grid, InputLabel, MenuItem, Select, TextField } from '@mui/material';
+import {
+  Box,
+  Card,
+  CardContent,
+  CardHeader,
+  Divider,
+  FormControl,
+  Grid,
+  InputLabel,
+  MenuItem,
+  Select,
+  TextField,
+} from '@mui/material';
 import React from 'react';
 import { useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -21,13 +33,16 @@ type FormData = {
   lang: Lang;
 };
 
-const ProfileDetails = ({ ...rest }) => {
+function ProfileDetails({ ...rest }) {
   const auth = useAuth();
   const Alert = useAlert();
   const { t } = useTranslation('user');
 
   const [loading, setLoading] = React.useState(false);
-  const { register, handleSubmit, control } = useForm<FormData>('user', {
+
+  const {
+    register, handleSubmit, control,
+  } = useForm<FormData>('user', {
     defaultValues: {
       firstName: auth.user.person.firstName,
       lastName: auth.user.person.lastName,
@@ -55,18 +70,26 @@ const ProfileDetails = ({ ...rest }) => {
     if (data.password) {
       if (data.passwordConfirm) {
         setLoading(true);
-        await UserRoutes.changePassword(auth.user.id, data.password).catch(catchError(Alert));
+        await UserRoutes.changePassword(auth.user.id, data.password).catch(
+          catchError(Alert),
+        );
       }
     }
 
     setLoading(true);
-    await UserRoutes.update(auth.user.id, {
-      lang: data.lang,
-      person: { update: processedData }
-    }, { person: true }).then((newData) => {
-      auth.updateData(newData as UserWithPerson);
-      Alert.open('success', t('common:saved'));
-    }).catch(catchError(Alert));
+    await UserRoutes.update(
+      auth.user.id,
+      {
+        lang: data.lang,
+        person: { update: processedData },
+      },
+      { person: true },
+    )
+      .then(newData => {
+        auth.updateData(newData as UserWithPerson);
+        Alert.open('success', t('common:saved'));
+      })
+      .catch(catchError(Alert));
     setLoading(false);
   };
 
@@ -81,13 +104,22 @@ const ProfileDetails = ({ ...rest }) => {
         <CardContent>
           <Grid container spacing={3}>
             <Grid item md={6} xs={12}>
-              <TextField {...register('firstName', 'text', { required: true })} fullWidth />
+              <TextField
+                {...register('firstName', 'text', { required: true })}
+                fullWidth
+              />
             </Grid>
             <Grid item md={6} xs={12}>
-              <TextField {...register('lastName', 'text', { required: true })} fullWidth />
+              <TextField
+                {...register('lastName', 'text', { required: true })}
+                fullWidth
+              />
             </Grid>
             <Grid item md={6} xs={12}>
-              <TextField {...register('email', 'email', { required: true })} fullWidth />
+              <TextField
+                {...register('email', 'email', { required: true })}
+                fullWidth
+              />
             </Grid>
             <Grid item md={6} xs={12}>
               <TextField {...register('phone', 'tel')} fullWidth />
@@ -97,16 +129,23 @@ const ProfileDetails = ({ ...rest }) => {
             </Grid>
             <Grid item md={6} xs={12}>
               <TextField
-                {...register('passwordConfirm', 'password', { validate: { mustMatch: (value) => value === password } })}
+                {...register('passwordConfirm', 'password', {
+                  validate: { mustMatch: value => value === password },
+                })}
                 fullWidth
               />
             </Grid>
             <Grid item xs={12} sm={6}>
               <FormControl fullWidth>
                 <InputLabel>{t('lang')}</InputLabel>
-                <Select {...register('lang', 'select', { required: true })} defaultValue={auth.user.lang || DEFAULT_LANGUAGE}>
-                  {Object.keys(Lang).map((lang) => (
-                    <MenuItem key={lang} value={lang}>{t(lang)}</MenuItem>
+                <Select
+                  {...register('lang', 'select', { required: true })}
+                  defaultValue={auth.user.lang || DEFAULT_LANGUAGE}
+                >
+                  {Object.keys(Lang).map(lang => (
+                    <MenuItem key={lang} value={lang}>
+                      {t(lang)}
+                    </MenuItem>
                   ))}
                 </Select>
               </FormControl>
@@ -114,11 +153,7 @@ const ProfileDetails = ({ ...rest }) => {
           </Grid>
         </CardContent>
         <Divider />
-        <Box
-          display="flex"
-          justifyContent="flex-end"
-          p={2}
-        >
+        <Box display="flex" justifyContent="flex-end" p={2}>
           <LoadingButton
             color="primary"
             loading={loading}
@@ -131,6 +166,6 @@ const ProfileDetails = ({ ...rest }) => {
       </Card>
     </form>
   );
-};
+}
 
 export default ProfileDetails;

@@ -11,51 +11,51 @@ export type GlobalCsvExport = {
   title: string;
 };
 
-export interface DatatableGlobalExportProps extends GridExportMenuItemProps<
-  Record<string, unknown>
-> {
+export interface DatatableGlobalExportProps
+  extends GridExportMenuItemProps<Record<string, unknown>> {
   globalCsvExport: GlobalCsvExport;
 }
 
-const DatatableGlobalExport = (props: DatatableGlobalExportProps) => {
+function DatatableGlobalExport(props: DatatableGlobalExportProps) {
   const { hideMenu, globalCsvExport } = props;
   const { t } = useTranslation('table');
   const Alert = useAlert();
   const Loader = useLoader();
 
-  const globalExport = useCallback(async () => {
+  const globalExport = useCallback(() => {
     Loader.open();
-    const blob = await globalCsvExport.fetcher(
-      globalCsvExport.title,
-    ).catch(catchError(Alert));
+
+    const blobPromise = globalCsvExport
+      .fetcher(globalCsvExport.title)
+      .catch(catchError(Alert));
 
     Loader.close();
 
-    if (!blob) {
-      Alert.open('error', 'Internal Server Error');
-      return;
-    }
+    blobPromise
+      .then(blob => {
+        if (!blob) {
+          Alert.open('error', 'Internal Server Error');
 
-    // Download file
-    const url = window.URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.setAttribute('download', `${globalCsvExport.title}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
+          return;
+        }
 
-    // Hide the export menu after the export
-    hideMenu?.();
+        // Download file
+        const url = window.URL.createObjectURL(blob);
+        const link = document.createElement('a');
+
+        link.href = url;
+        link.setAttribute('download', `${globalCsvExport.title}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        // Hide the export menu after the export
+        hideMenu?.();
+      })
+      .catch(catchError(Alert));
   }, [Alert, globalCsvExport, hideMenu, Loader]);
 
-  return (
-    <MenuItem
-      onClick={globalExport}
-    >
-      {t('globalExport')}
-    </MenuItem>
-  );
-};
+  return <MenuItem onClick={globalExport}>{t('globalExport')}</MenuItem>;
+}
 
 export default DatatableGlobalExport;

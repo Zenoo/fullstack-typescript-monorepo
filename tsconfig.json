@@ -1,13 +1,10 @@
 {
   "compilerOptions": {
-    "incremental": true,
-    "target": "es2019",
-    "module": "commonjs",
-    "declaration": true,
-    "sourceMap": true,
+    "target": "ES2022",
+    "module": "NodeNext",
     "composite": true,
+    "sourceMap": true,
     "strict": true,
-    "moduleResolution": "node",
     "esModuleInterop": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true

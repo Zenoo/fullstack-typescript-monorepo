@@ -1,44 +1,57 @@
-import { ExpectedError } from '@fullstack-typescript-monorepo/core';
+import { ExpectedError, HttpError } from '@fullstack-typescript-monorepo/core';
 import { Prisma } from '@fullstack-typescript-monorepo/prisma';
-import { Response } from 'express';
-import DiscordUtils from './DiscordUtils';
+import type { Response } from 'express';
+import DiscordUtils from './DiscordUtils.js';
 
-const sendError = (res: Response, error: unknown) => {
-  res.status(500);
-  if (error instanceof Prisma.PrismaClientKnownRequestError) {
-    switch (error.code) {
-      case 'P2025': {
-        res.send(error.message);
-        break;
-      }
-      default: {
-        console.error(error.message);
-        res.send(`Wrong data format: ${error.code}`);
-        break;
-      }
-    }
-  } else if (error instanceof Prisma.PrismaClientUnknownRequestError) {
-    res.send(error.message);
-  } else if (error instanceof Prisma.PrismaClientInitializationError) {
-    res.send(error.message);
-  } else if (error instanceof Prisma.PrismaClientValidationError) {
-    console.error(error.message);
-    res.send('Wrong data format');
-  } else if (error instanceof Error) {
-    res.send(error.message);
-  } else {
-    res.send(error);
-  }
-
-  if (!(error instanceof ExpectedError)) {
-    DiscordUtils.sendError(error, res).catch(console.error);
-  }
+const prismaStatuses: Record<string, number> = {
+  P2000: 400,
+  P2002: 409,
+  P2003: 409,
+  P2025: 404,
 };
 
-export default sendError;
+const statusMessages: Record<number, string> = {
+  400: 'Invalid request data',
+  404: 'Record not found',
+  409: 'The request conflicts with an existing record',
+};
 
-export const sendWorkerError = (error: unknown) => {
+export default function sendError(res: Response, error: unknown) {
+  if (error instanceof HttpError) {
+    res.status(error.status).json({ message: error.message });
+
+    return;
+  }
+
+  if (error instanceof ExpectedError) {
+    res.status(400).json({ message: error.message });
+
+    return;
+  }
+
+  if (error instanceof Prisma.PrismaClientValidationError) {
+    res.status(400).json({ message: statusMessages[400] });
+
+    return;
+  }
+
+  if (error instanceof Prisma.PrismaClientKnownRequestError) {
+    const status = prismaStatuses[error.code];
+
+    if (status) {
+      res.status(status).json({ message: statusMessages[status] });
+
+      return;
+    }
+  }
+
+  res.status(500).json({ message: 'Internal server error' });
+  sendWorkerError(error);
+}
+
+export function sendWorkerError(error: unknown) {
   if (!(error instanceof ExpectedError)) {
+    console.error(error);
     DiscordUtils.sendError(error).catch(console.error);
   }
-};
+}

@@ -3,34 +3,43 @@
   "version": "1.4.0",
   "private": true,
   "engines": {
-    "npm": "8.1.2",
-    "node": "16.13.1"
+    "node": ">=24"
   },
   "scripts": {
-    "clean": "rimraf \"client/build\" \"core/lib\" \"server/lib\" \"**/node_modules\" \"**/tsconfig.tsbuildinfo\"",
+    "clean": "tsc -b tsconfig.build.json client --clean && rimraf client/build",
     "compile": "tsc -b tsconfig.build.json",
-    "front": "npm run start --workspace=client",
-    "back": "npm run start:watch --workspace=server",
-    "start": "npm run start --workspace=server",
-    "dev": "concurrently --prefix \"[{name}]\" --names \"DB,SERVER,CLIENT\" -c \"bgMagenta.bold,bgBlue.bold,bgGreen.bold\" \"npm run studio\" \"npm run back\" \"npm run front\"",
-    "db:sync:dev": "npm run db:sync:dev --workspace=server",
-    "db:sync:prod": "npm run db:sync:prod --workspace=server",
-    "db:seed": "npm run db:seed --workspace=server",
-    "db:reset": "npm run db:reset --workspace=server",
-    "build": "npm run compile && npm run build:client",
-    "build:client": "npm run build --workspace=client",
-    "postinstall": "bash ./postInstall.sh",
-    "studio": "npm run studio --workspace=server"
+    "typecheck:client": "tsc -b client",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "i18n:check": "node scripts/check-i18n.mjs",
+    "test": "node --test",
+    "check": "pnpm db:generate && pnpm compile && pnpm typecheck:client && pnpm lint && pnpm i18n:check && pnpm test",
+    "front": "pnpm --filter client start",
+    "back": "pnpm --filter server start:watch",
+    "dev": "pnpm db:generate && pnpm compile && concurrently --kill-others --names SERVER,CLIENT \"pnpm back\" \"pnpm front\"",
+    "preview": "pnpm build && pnpm start",
+    "start": "pnpm --filter server start",
+    "build": "pnpm db:generate && pnpm compile && pnpm typecheck:client && pnpm build:client",
+    "build:client": "pnpm --filter client build",
+    "db:generate": "pnpm --filter server db:generate",
+    "db:sync:dev": "pnpm --filter server db:sync:dev",
+    "db:sync:prod": "pnpm --filter server db:sync:prod",
+    "db:migrate:manual": "pnpm --filter server db:migrate:manual",
+    "db:seed": "pnpm --filter server db:seed",
+    "db:reset": "pnpm --filter server db:reset",
+    "studio": "pnpm --filter server studio"
   },
   "devDependencies": {
-    "concurrently": "^7.6.0",
-    "rimraf": "^3.0.2",
-    "typescript": "^4.9.4"
+    "@eslint/js": "^9.39.4",
+    "@types/node": "^24.0.0",
+    "concurrently": "^9.2.1",
+    "eslint": "^9.39.4",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "globals": "^17.6.0",
+    "rimraf": "^6.1.4",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.74.0"
   },
-  "workspaces": [
-    "client",
-    "core",
-    "prisma",
-    "server"
-  ]
+  "type": "module",
+  "packageManager": "pnpm@12.18.0"
 }

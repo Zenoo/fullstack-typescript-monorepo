@@ -1,82 +1,134 @@
-type HeadersType = {
-  Accept: string;
-  'Csrf-Token': string;
-  Authorization: string;
-  'Content-Type'?: string;
-};
-
-export type ErrorType = string | {
+export type ErrorType = {
   message: string;
-  statusText: string;
+  status?: number;
 };
 
-/**
- * Fetch data from the back-end
- */
-const Fetch = <ReturnType>(url: string, data = {}, method = 'GET', additionalURLParams = {}): Promise<ReturnType> => {
-  let body: Blob | FormData | string | null = null;
-  let finalUrl = url;
+type Params = Record<string, string | number | boolean | null | undefined>;
 
-  if (method === 'GET') {
-    finalUrl += `?${new URLSearchParams({ ...data, ...additionalURLParams }).toString()}`;
-  } else {
-    finalUrl += `?${new URLSearchParams({ ...additionalURLParams }).toString()}`;
-    body = (data instanceof FormData || data instanceof Blob) ? data : JSON.stringify(data);
+let csrfToken: string | undefined;
+let csrfRequest: Promise<string> | undefined;
+
+function getCsrfToken() {
+  if (csrfToken) {
+    return Promise.resolve(csrfToken);
   }
 
-  return new Promise((resolve, reject) => {
-    const headers: HeadersType = {
-      Accept: 'application/json',
-      'Csrf-Token': 'nocheck',
-      Authorization: localStorage.getItem('user') ? `Basic ${btoa(`${localStorage.getItem('user') || ''}:${localStorage.getItem('token') || ''}`)}` : '',
-    };
+  csrfRequest ??= fetch('/api/csrf', { headers: { Accept: 'application/json' } })
+    .then(async response => {
+      if (!response.ok) {
+        throw new Error('Could not initialize request protection');
+      }
 
-    if (!(data instanceof FormData) && !(data instanceof Blob)) {
-      headers['Content-Type'] = 'application/json';
+      const { csrfToken: token } = await response.json();
+
+      if (typeof token !== 'string' || !token) {
+        throw new Error('Could not initialize request protection');
+      }
+
+      csrfToken = token;
+
+      return token;
+    })
+    .finally(() => {
+      csrfRequest = undefined;
+    });
+
+  return csrfRequest;
+}
+
+export default async function Fetch<ReturnType>(
+  path: string,
+  data: object = {},
+  method = 'GET',
+  additionalURLParams: Params = {},
+): Promise<ReturnType> {
+  const url = new URL(path, window.location.origin);
+
+  if (url.origin !== window.location.origin) {
+    throw new Error('API requests must use the current origin');
+  }
+
+  const query = method === 'GET' ? {
+    ...data,
+    ...additionalURLParams,
+  } : additionalURLParams;
+
+  for (const [key, value] of Object.entries(query)) {
+    if (value !== undefined && value !== null) {
+      url.searchParams.set(key, String(value));
     }
-    fetch(finalUrl, {
+  }
+
+  const headers = new Headers({
+    Accept: 'application/json, text/csv',
+    'Accept-Language': document.documentElement.lang || 'en',
+  });
+
+  const user = localStorage.getItem('user');
+  const token = localStorage.getItem('token');
+
+  if (user && token) {
+    const bytes = new TextEncoder().encode(`${user}:${token}`);
+
+    headers.set('Authorization', `Basic ${btoa(String.fromCharCode(...bytes))}`);
+  }
+
+  let body: BodyInit | undefined;
+  const needsCsrf = !['GET', 'HEAD', 'OPTIONS'].includes(method);
+
+  if (needsCsrf) {
+    if (data instanceof FormData || data instanceof Blob) {
+      body = data;
+    } else {
+      headers.set('Content-Type', 'application/json');
+      body = JSON.stringify(data);
+    }
+  }
+
+  // Retry only when the server confirms CSRF rejected the request before the handler ran.
+  for (let attempt = 0; ; attempt++) {
+    const sentToken = needsCsrf ? await getCsrfToken() : undefined;
+
+    if (sentToken) {
+      headers.set('X-CSRF-Token', sentToken);
+    }
+
+    const response = await fetch(url, {
       headers,
       method,
       body,
-    })
-      .then((response) => {
-        const contentType = response.headers.get('content-type');
-        if (contentType && contentType.indexOf('application/json') !== -1) {
-          const json = response.json();
+    });
 
-          if (response.status >= 200 && response.status < 300) {
-            json.then((processedJson: ReturnType) => {
-              resolve(processedJson);
-            }).catch((err) => {
-              reject(err);
-            });
-          } else {
-            json.then((processedJson: ReturnType) => {
-              reject(processedJson);
-            }).catch((err) => {
-              reject(err);
-            });
-          }
-        } else if (contentType && contentType.indexOf('text/csv') !== -1) {
-          response.blob().then((blob) => {
-            resolve(blob as unknown as ReturnType);
-          }).catch((err) => {
-            reject(err);
-          });
-        } else {
-          response.text().then((text) => {
-            reject({
-              message: text,
-              statusText: response.statusText,
-            });
-          }).catch((err) => {
-            reject(err);
-          });
-        }
-      }).catch((error) => {
-        reject(error);
-      });
-  });
-};
+    const type = response.headers.get('content-type') ?? '';
 
-export default Fetch;
+    if (response.ok && type.includes('text/csv')) {
+      return await response.blob() as ReturnType;
+    }
+
+    if (response.status === 204) {
+      return undefined as ReturnType;
+    }
+
+    const result = type.includes('application/json') ? await response.json() : await response.text();
+
+    if (response.ok) {
+      return result as ReturnType;
+    }
+
+    if (sentToken && attempt === 0 && response.status === 403 && result?.code === 'INVALID_CSRF_TOKEN') {
+      if (csrfToken === sentToken) {
+        csrfToken = undefined;
+      }
+
+      continue;
+    }
+
+    const fallback = response.statusText || 'Request failed';
+    const message = typeof result?.message === 'string' ? result.message : fallback;
+
+    throw {
+      message,
+      status: response.status,
+    } satisfies ErrorType;
+  }
+}

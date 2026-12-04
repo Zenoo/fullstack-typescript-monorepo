@@ -1,19 +1,26 @@
-import { Input, Person } from '@mui/icons-material';
-import MenuIcon from '@mui/icons-material/Menu';
-import { AppBar, AppBarProps, Box, Hidden, IconButton, Toolbar, Tooltip } from '@mui/material';
+import {
+  Input, Person, Menu as MenuIcon,
+} from '@mui/icons-material';
+import {
+  AppBar,
+  AppBarProps,
+  Box,
+  Hidden,
+  IconButton,
+  Toolbar,
+  Tooltip,
+} from '@mui/material';
 import React, { useCallback } from 'react';
-import { Link as RouterLink } from 'react-router-dom';
+import { Link as RouterLink } from 'react-router';
 import Logo from '../../components/Logo';
+import ThemeToggle from '../../components/ThemeToggle';
 import { useAuth } from '../../hooks/useAuth';
 
 interface Props extends AppBarProps {
   onMobileNavOpen: () => void;
 }
 
-const TopBar = ({
-  onMobileNavOpen,
-  ...rest
-}: Props) => {
+function TopBar({ onMobileNavOpen, ...rest }: Props) {
   const auth = useAuth();
 
   /**
@@ -24,15 +31,13 @@ const TopBar = ({
   }, [auth]);
 
   return (
-    <AppBar
-      elevation={0}
-      {...rest}
-    >
+    <AppBar elevation={0} {...rest}>
       <Toolbar>
         <RouterLink to="/app/home">
           <Logo sx={{ height: 50 }} />
         </RouterLink>
         <Box flexGrow={1} />
+        <ThemeToggle />
         <Hidden lgDown>
           <RouterLink to="/app/account">
             <IconButton size="large">
@@ -55,6 +60,6 @@ const TopBar = ({
       </Toolbar>
     </AppBar>
   );
-};
+}
 
 export default TopBar;

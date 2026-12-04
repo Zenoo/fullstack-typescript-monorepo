@@ -1,34 +1,48 @@
-import Backend from 'i18next-xhr-backend';
-import i18n from 'i18next';
+import {
+  LANGUAGES, DEFAULT_LANGUAGE, type Language,
+} from '@fullstack-typescript-monorepo/core';
+import i18n, { type BackendModule, type ResourceKey } from 'i18next';
 import { initReactI18next } from 'react-i18next';
-import { DEFAULT_LANGUAGE } from '@fullstack-typescript-monorepo/core';
+import { withPluralFallbacks } from './i18n/withPluralFallbacks';
 
-i18n
-  .use(Backend)
-  .use(initReactI18next)
-  .init({
-    lng: DEFAULT_LANGUAGE,
-    backend: {
-      /* translation file path */
-      loadPath: '/static/i18n/{{lng}}/{{ns}}.json',
-    },
-    fallbackLng: DEFAULT_LANGUAGE,
-    debug: false,
-    /* can have multiple namespace, in case you want to divide a huge translation
-    into smaller pieces and load them on demand */
-    ns: ['common'],
-    defaultNS: 'common',
-    keySeparator: false,
-    interpolation: {
-      escapeValue: false,
-      formatSeparator: ',',
-    },
-    react: {
-      useSuspense: true,
-    },
-    returnObjects: true,
-  }).catch((err) => {
-    console.error('Error loading language', err);
-  });
+const modules = import.meta.glob<ResourceKey>('./i18n/locales/*/*.json', { import: 'default' });
 
-export default i18n;
+export function getInitialLanguage(): Language {
+  const savedLanguage = localStorage.getItem('language');
+
+  return LANGUAGES.find(language => language === savedLanguage) ?? DEFAULT_LANGUAGE;
+}
+
+const backend: BackendModule = {
+  type: 'backend',
+  init: () => undefined,
+  read(language, namespace, callback) {
+    const load = modules[`./i18n/locales/${language}/${namespace}.json`];
+
+    if (!load) {
+      callback(new Error(`Missing translation namespace ${language}/${namespace}`), false);
+
+      return;
+    }
+
+    load().then(
+      messages => callback(null, withPluralFallbacks(messages, language)),
+      error => callback(error, false),
+    );
+  },
+};
+
+void i18n.use(backend).use(initReactI18next).init({
+  lng: getInitialLanguage(),
+  fallbackLng: DEFAULT_LANGUAGE,
+  supportedLngs: [...LANGUAGES],
+  load: 'currentOnly',
+  ns: ['common'],
+  defaultNS: 'common',
+  keySeparator: false,
+  interpolation: { escapeValue: false },
+  react: { useSuspense: true },
+  returnObjects: true,
+}).catch(error => {
+  console.error('Error loading language', error);
+});

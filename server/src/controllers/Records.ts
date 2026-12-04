@@ -1,17 +1,14 @@
-import { PrismaClient } from '@fullstack-typescript-monorepo/prisma';
+import type { Database } from '../database.js';
 import { Request, Response } from 'express';
-import auth from '../utils/auth';
-import sendError from '../utils/sendError';
-import REST from './REST';
+import auth from '../utils/auth.js';
+import sendError from '../utils/sendError.js';
+import REST from './REST.js';
 
 /**
  * Get record list
  * @param prisma
  */
-const list = (prisma: PrismaClient) => async (
-  req: Request,
-  res: Response,
-) => {
+const list = (prisma: Database) => async (req: Request, res: Response) => {
   try {
     const { object } = req.params;
 

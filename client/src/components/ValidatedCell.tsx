@@ -1,18 +1,14 @@
 import { Box, Tooltip } from '@mui/material';
-import { GridEditInputCell, GridRenderEditCellParams } from '@mui/x-data-grid';
-import React, { forwardRef } from 'react';
+import { GridEditInputCell, type GridEditInputCellProps } from '@mui/x-data-grid';
 
-const ValidatedCell = forwardRef<HTMLDivElement, GridRenderEditCellParams>((
-  props,
-  ref,
-) => {
-  const { error } = props;
+export default function ValidatedCell({ params }: {params: GridEditInputCellProps}) {
+  const { error } = params;
 
   return (
     <Tooltip
-      open={!!error}
-      title={error as string || ''}
-      componentsProps={{
+      open={Boolean(error)}
+      title={typeof error === 'string' ? error : ''}
+      slotProps={{
         tooltip: {
           sx: {
             bgcolor: 'error.main',
@@ -21,13 +17,7 @@ const ValidatedCell = forwardRef<HTMLDivElement, GridRenderEditCellParams>((
         },
       }}
     >
-      <Box ref={ref}>
-        <GridEditInputCell {...props} />
-      </Box>
+      <Box><GridEditInputCell {...params} /></Box>
     </Tooltip>
   );
-});
-
-ValidatedCell.displayName = 'ValidatedCell';
-
-export default ValidatedCell;
+}

@@ -1,8 +1,11 @@
 {
   "files": [],
   "references": [
-    { "path": "prisma" },
-    { "path": "core" },
-    { "path": "server" }
+    {
+      "path": "./core"
+    },
+    {
+      "path": "./server"
+    }
   ]
 }

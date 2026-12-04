@@ -1,5 +1,4 @@
-import { GridValueFormatterParams } from '@mui/x-data-grid';
-
-const numberFormatter = (params: GridValueFormatterParams<number>) => `${(params.value != null) ? params.value : ''}`;
+const numberFormatter = (value: number) =>
+  `${value != null ? value : ''}`;
 
 export default numberFormatter;

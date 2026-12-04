@@ -17,8 +17,14 @@
           "type": "json",
           "path": "server/package.json",
           "jsonpath": "$.version"
+        },
+        {
+          "type": "json",
+          "path": "prisma/package.json",
+          "jsonpath": "$.version"
         }
       ]
     }
-  }
+  },
+  "release-type": "node"
 }

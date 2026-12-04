@@ -1,19 +1,15 @@
-import { AlertContextInterface } from '../hooks/useAlert';
-import { ErrorType } from './fetcher';
+import type { AlertContextInterface } from '../hooks/useAlert';
 
-const catchError = (Alert: AlertContextInterface) => (error: ErrorType) => {
-  const errorData = typeof error === 'string'
-    ? error
-    : error.message
-      ? error.message.includes('<!DOCTYPE html>')
-        ? error.statusText
-        : error.message
-      : error.statusText;
-  const errorMessage = errorData.includes('<!DOCTYPE html>')
-    ? `Internal Server Error: ${errorData.match(/<strong>(.*)<\/strong>/)?.[1] || 'null'}`
-    : errorData;
+const catchError = (alert: AlertContextInterface) => (error: unknown) => {
+  let message = 'Request failed';
 
-  Alert.open('error', errorMessage);
+  if (typeof error === 'string') {
+    message = error;
+  } else if (error && typeof error === 'object' && 'message' in error && typeof error.message === 'string') {
+    message = error.message;
+  }
+
+  alert.open('error', message);
 };
 
 export default catchError;

@@ -1,5 +1,9 @@
-import { Alert, AlertColor, Snackbar } from '@mui/material';
-import React, { useCallback, useContext, useMemo, useState } from 'react';
+import {
+  Alert, AlertColor, Snackbar,
+} from '@mui/material';
+import React, {
+  useCallback, useContext, useMemo, useState,
+} from 'react';
 
 export interface AlertContextInterface {
   open: (severity: AlertColor, message: string) => void;
@@ -13,6 +17,7 @@ const AlertContext = React.createContext<AlertContextInterface>({
 
 export const useAlert = () => {
   const context = useContext(AlertContext);
+
   return context;
 };
 
@@ -20,7 +25,7 @@ interface AlertProviderProps {
   children: React.ReactNode;
 }
 
-export const AlertProvider = ({ children }: AlertProviderProps) => {
+export function AlertProvider({ children }: AlertProviderProps) {
   const [alert, setAlert] = useState(false);
   const [alertSeverity, setAlertSeverity] = useState<AlertColor>('info');
   const [alertMessage, setAlertMessage] = useState('');
@@ -32,20 +37,29 @@ export const AlertProvider = ({ children }: AlertProviderProps) => {
       setAlert(true);
     });
   }, []);
+
   const closeAlert = useCallback(() => setAlert(false), []);
 
-  const methods = useMemo(() => ({
-    open,
-  }), [open]);
+  const methods = useMemo(
+    () => ({
+      open,
+    }),
+    [open],
+  );
 
   return (
     <AlertContext.Provider value={methods}>
       {children}
       <Snackbar onClose={closeAlert} open={alert} sx={{ zIndex: 2100 }}>
-        <Alert onClose={closeAlert} severity={alertSeverity} sx={{ boxShadow: 8 }} variant="filled">
+        <Alert
+          onClose={closeAlert}
+          severity={alertSeverity}
+          sx={{ boxShadow: 8 }}
+          variant="filled"
+        >
           {alertMessage}
         </Alert>
       </Snackbar>
     </AlertContext.Provider>
   );
-};
+}

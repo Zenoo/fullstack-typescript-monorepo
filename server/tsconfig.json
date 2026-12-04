@@ -3,10 +3,20 @@
   "compilerOptions": {
     "rootDir": "src",
     "outDir": "lib",
+    "lib": [
+      "ES2022"
+    ],
+    "types": [
+      "node"
+    ],
+    "tsBuildInfoFile": "./lib/tsconfig.tsbuildinfo"
   },
-  "exclude": ["prisma/seed.ts", "lib/**/*"],
+  "include": [
+    "src"
+  ],
   "references": [
-    { "path": "../core" },
-    { "path": "../prisma" }
+    {
+      "path": "../core"
+    }
   ]
 }

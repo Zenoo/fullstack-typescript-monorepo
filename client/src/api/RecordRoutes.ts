@@ -10,7 +10,12 @@ export type RecordWithAuthorWithPerson = Record & {
 };
 
 const RecordRoutes = {
-  ...Super<Record, Prisma.RecordInclude, Prisma.RecordWhereInput, Prisma.RecordUpdateInput>('record'),
+  ...Super<
+    Record,
+    Prisma.RecordInclude,
+    Prisma.RecordWhereInput,
+    Prisma.RecordUpdateInput
+  >('record'),
 };
 
 export default RecordRoutes;

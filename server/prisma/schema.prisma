@@ -3,8 +3,7 @@
 
 generator client {
   provider      = "prisma-client-js"
-  output        = "../../prisma"
-  binaryTargets = ["native", "debian-openssl-3.0.x"]
+  output        = "../../prisma/generated"
 }
 
 datasource db {
@@ -48,6 +47,8 @@ model User {
   password       String?  @db.VarChar(255)
   active         Boolean  @default(true)
   connexionToken String   @default("") @db.VarChar(255)
+  passwordResetHash String?
+  passwordResetExpiresAt DateTime?
   person         Person   @relation(fields: [personId], references: [id])
   personId       Int      @unique
   records        Record[]

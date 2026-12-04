@@ -1,6 +1,21 @@
-import { Button, Dialog, DialogActions, DialogContent, DialogTitle, List, ListItem, ListItemText } from '@mui/material';
+import {
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  List,
+  ListItem,
+  ListItemText,
+} from '@mui/material';
 import filesize from 'file-size';
-import React, { CSSProperties, ReactElement, ReactNode, useCallback, useMemo, useState } from 'react';
+import React, {
+  CSSProperties,
+  ReactNode,
+  useCallback,
+  useMemo,
+  useState,
+} from 'react';
 import { DropzoneOptions, useDropzone } from 'react-dropzone';
 import Text from './Text';
 
@@ -11,15 +26,12 @@ interface Props {
   children: React.ReactNode;
   onSave: (files: File[]) => void;
   title: string;
-  options?: Omit<DropzoneOptions, 'accept'>
+  options?: Omit<DropzoneOptions, 'accept'>;
 }
-const DropzoneDialog = ({
-  accept,
-  children,
-  onSave,
-  title,
-  options,
-}: Props) => {
+
+function DropzoneDialog({
+  accept, children, onSave, title, options,
+}: Props) {
   const [open, setOpen] = useState(false);
 
   // Open ingredient dialog
@@ -84,16 +96,16 @@ const DropzoneDialog = ({
 
   const save = useCallback(() => {
     if (acceptedFiles.length > 0) {
-      onSave(acceptedFiles);
+      onSave([...acceptedFiles]);
       closeDialog();
     }
   }, [acceptedFiles, closeDialog, onSave]);
 
   return (
     <>
-      {React.Children.map<ReactNode, ReactNode>(children, (child) => {
-        if (React.isValidElement(child)) {
-          return React.cloneElement(child as ReactElement, {
+      {React.Children.map<ReactNode, ReactNode>(children, child => {
+        if (React.isValidElement<{onClick: () => void}>(child)) {
+          return React.cloneElement(child, {
             onClick: openDialog,
           });
         }
@@ -105,11 +117,13 @@ const DropzoneDialog = ({
         <DialogContent>
           <div {...getRootProps({ style })}>
             <input {...getInputProps()} />
-            <Text>{'Drag \'n\' drop some files here, or click to select files'}</Text>
+            <Text>
+              Drag &apos;n&apos; drop some files here, or click to select files
+            </Text>
           </div>
 
           <List dense>
-            {acceptedFiles.map((file) => (
+            {acceptedFiles.map(file => (
               <ListItem key={file.name}>
                 <ListItemText
                   primary={file.name}
@@ -120,9 +134,7 @@ const DropzoneDialog = ({
           </List>
         </DialogContent>
         <DialogActions>
-          <Button onClick={closeDialog}>
-            Cancel
-          </Button>
+          <Button onClick={closeDialog}>Cancel</Button>
           <Button color="primary" onClick={save} variant="contained">
             Validate
           </Button>
@@ -130,6 +142,6 @@ const DropzoneDialog = ({
       </Dialog>
     </>
   );
-};
+}
 
 export default DropzoneDialog;

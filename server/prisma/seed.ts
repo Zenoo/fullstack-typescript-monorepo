@@ -2,12 +2,18 @@ import { PrismaClient } from '@fullstack-typescript-monorepo/prisma';
 import bcrypt from 'bcrypt';
 
 const prisma = new PrismaClient();
+
 async function main() {
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('The sample seed is for development only');
+  }
+
   // Check if DB is empty
   const count = await prisma.user.count();
 
   if (count > 0) {
     console.warn('DB is not empty, skipping seeding');
+
     return;
   }
 
@@ -42,11 +48,12 @@ async function main() {
     },
   });
 }
+
 main()
   .then(async () => {
     await prisma.$disconnect();
   })
-  .catch(async (e) => {
+  .catch(async e => {
     console.error(e);
     await prisma.$disconnect();
     // eslint-disable-next-line no-process-exit
