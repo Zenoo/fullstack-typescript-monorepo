@@ -1,6 +1,6 @@
 {
   "name": "@fullstack-typescript-monorepo/prisma",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "private": true,
   "exports": {
     "types": "./generated/index.d.ts",
