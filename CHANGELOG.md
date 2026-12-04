@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.5.0](https://github.com/Zenoo/fullstack-typescript-monorepo/compare/fullstack-typescript-monorepo-v1.4.0...fullstack-typescript-monorepo-v1.5.0) (2026-12-04)
+
+
+### Features
+
+* pnpm/vite migration + server middlewares ([8f2fb81](https://github.com/Zenoo/fullstack-typescript-monorepo/commit/8f2fb81a8907be70b41376d16d8a687118296c35))
+
+
+### Bug Fixes
+
+* Readme DB instructions ([74f4507](https://github.com/Zenoo/fullstack-typescript-monorepo/commit/74f450707761107aeecacce30fa28ef7272c7b72))
+* Update backend dev port ([949b516](https://github.com/Zenoo/fullstack-typescript-monorepo/commit/949b516952f620075ad68124bdb92b9eb852c135))
+* Update release-please-action ([c0f1e8e](https://github.com/Zenoo/fullstack-typescript-monorepo/commit/c0f1e8ee734fa8f55b3ceadac1a7a6b2e9ff00c4))
+
 ## [1.4.0](https://github.com/Zenoo/fullstack-typescript-monorepo/compare/fullstack-typescript-monorepo-v1.3.3...fullstack-typescript-monorepo-v1.4.0) (2023-07-25)
 
 
