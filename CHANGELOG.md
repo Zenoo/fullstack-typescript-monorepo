@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.5.1](https://github.com/Zenoo/fullstack-typescript-monorepo/compare/fullstack-typescript-monorepo-v1.5.0...fullstack-typescript-monorepo-v1.5.1) (2026-12-06)
+
+
+### Bug Fixes
+
+* Include dependabot commits for releases ([5770140](https://github.com/Zenoo/fullstack-typescript-monorepo/commit/57701405146086338e6d5a65cdee9d09856e7fc4))
+* Typo ([57229c5](https://github.com/Zenoo/fullstack-typescript-monorepo/commit/57229c515af32b9e5fc508319557c37d619f7cb9))
+* Update to latest MUI version ([beca1ea](https://github.com/Zenoo/fullstack-typescript-monorepo/commit/beca1ea747f95b6c7b428b4c911e54a38e003b07))
+
+
+### Build System
+
+* **deps-dev:** bump concurrently from 9.2.5 to 10.1.0 ([#113](https://github.com/Zenoo/fullstack-typescript-monorepo/issues/113)) ([c1de2a9](https://github.com/Zenoo/fullstack-typescript-monorepo/commit/c1de2a983b4c8e8aed80d81716f0fb73256838f0))
+
 ## [1.5.0](https://github.com/Zenoo/fullstack-typescript-monorepo/compare/fullstack-typescript-monorepo-v1.4.0...fullstack-typescript-monorepo-v1.5.0) (2026-12-04)
 
 
