@@ -32,7 +32,7 @@
   "devDependencies": {
     "@eslint/js": "^9.39.4",
     "@types/node": "^24.0.0",
-    "concurrently": "^9.2.1",
+    "concurrently": "^10.1.0",
     "eslint": "^9.39.4",
     "eslint-plugin-react-hooks": "^5.2.0",
     "globals": "^17.6.0",
