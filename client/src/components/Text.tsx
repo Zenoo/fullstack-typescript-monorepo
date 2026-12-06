@@ -38,6 +38,7 @@ function Text({
   overline = false,
   inherit = false,
   bold = false,
+  sx,
   ...rest
 }: Props) {
   const variants = {
@@ -62,7 +63,7 @@ function Text({
   return (
     <Typography
       variant={variant ?? 'body1'}
-      fontWeight={bold ? '600' : undefined}
+      sx={[...(bold ? [{ fontWeight: 600 }] : []), ...(Array.isArray(sx) ? sx : [sx])]}
       {...rest}
     >
       {children}

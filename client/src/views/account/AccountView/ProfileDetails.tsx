@@ -1,8 +1,8 @@
 import { DEFAULT_LANGUAGE } from '@fullstack-typescript-monorepo/core';
 import { Lang } from '@fullstack-typescript-monorepo/prisma';
-import { LoadingButton } from '@mui/lab';
 import {
   Box,
+  Button,
   Card,
   CardContent,
   CardHeader,
@@ -103,31 +103,49 @@ function ProfileDetails({ ...rest }) {
         <Divider />
         <CardContent>
           <Grid container spacing={3}>
-            <Grid item md={6} xs={12}>
+            <Grid size={{
+              xs: 12,
+              md: 6,
+            }}>
               <TextField
                 {...register('firstName', 'text', { required: true })}
                 fullWidth
               />
             </Grid>
-            <Grid item md={6} xs={12}>
+            <Grid size={{
+              xs: 12,
+              md: 6,
+            }}>
               <TextField
                 {...register('lastName', 'text', { required: true })}
                 fullWidth
               />
             </Grid>
-            <Grid item md={6} xs={12}>
+            <Grid size={{
+              xs: 12,
+              md: 6,
+            }}>
               <TextField
                 {...register('email', 'email', { required: true })}
                 fullWidth
               />
             </Grid>
-            <Grid item md={6} xs={12}>
+            <Grid size={{
+              xs: 12,
+              md: 6,
+            }}>
               <TextField {...register('phone', 'tel')} fullWidth />
             </Grid>
-            <Grid item md={6} xs={12}>
+            <Grid size={{
+              xs: 12,
+              md: 6,
+            }}>
               <TextField {...register('password', 'password')} fullWidth />
             </Grid>
-            <Grid item md={6} xs={12}>
+            <Grid size={{
+              xs: 12,
+              md: 6,
+            }}>
               <TextField
                 {...register('passwordConfirm', 'password', {
                   validate: { mustMatch: value => value === password },
@@ -135,7 +153,10 @@ function ProfileDetails({ ...rest }) {
                 fullWidth
               />
             </Grid>
-            <Grid item xs={12} sm={6}>
+            <Grid size={{
+              xs: 12,
+              sm: 6,
+            }}>
               <FormControl fullWidth>
                 <InputLabel>{t('lang')}</InputLabel>
                 <Select
@@ -153,15 +174,19 @@ function ProfileDetails({ ...rest }) {
           </Grid>
         </CardContent>
         <Divider />
-        <Box display="flex" justifyContent="flex-end" p={2}>
-          <LoadingButton
+        <Box sx={{
+          display: 'flex',
+          justifyContent: 'flex-end',
+          p: 2,
+        }}>
+          <Button
             color="primary"
             loading={loading}
             type="submit"
             variant="contained"
           >
             {t('common:save')}
-          </LoadingButton>
+          </Button>
         </Box>
       </Card>
     </form>

@@ -1,7 +1,7 @@
 import { createTheme } from '@mui/material';
 import { enUS as pickersEnUS } from '@mui/x-date-pickers/locales';
 import { enUS as coreEnUS } from '@mui/material/locale';
-import { FontStyle } from '@mui/material/styles/createTypography';
+import type { TypographyStyle } from '@mui/material/styles';
 import ThemeOptions from './ThemeOptions';
 
 interface TypeTransition {
@@ -27,9 +27,9 @@ declare module '@mui/material/styles' {
     transition: TypeTransition;
     scrollbar: TypeScrollbar;
   }
-  interface Typography {
-    largeTextBackground: FontStyle;
-    tinyTextBackground: FontStyle;
+  interface TypographyVariants {
+    largeTextBackground: TypographyStyle;
+    tinyTextBackground: TypographyStyle;
   }
 }
 

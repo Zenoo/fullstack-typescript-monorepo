@@ -5,7 +5,6 @@ import {
   AppBar,
   AppBarProps,
   Box,
-  Hidden,
   IconButton,
   Toolbar,
   Tooltip,
@@ -36,9 +35,14 @@ function TopBar({ onMobileNavOpen, ...rest }: Props) {
         <RouterLink to="/app/home">
           <Logo sx={{ height: 50 }} />
         </RouterLink>
-        <Box flexGrow={1} />
+        <Box sx={{ flexGrow: 1 }} />
         <ThemeToggle />
-        <Hidden lgDown>
+        <Box sx={{
+          display: {
+            xs: 'none',
+            lg: 'flex',
+          },
+        }}>
           <RouterLink to="/app/account">
             <IconButton size="large">
               <Tooltip title="Account">
@@ -51,12 +55,20 @@ function TopBar({ onMobileNavOpen, ...rest }: Props) {
               <Input />
             </Tooltip>
           </IconButton>
-        </Hidden>
-        <Hidden lgUp>
-          <IconButton color="inherit" onClick={onMobileNavOpen} size="large">
-            <MenuIcon />
-          </IconButton>
-        </Hidden>
+        </Box>
+        <IconButton
+          color="inherit"
+          onClick={onMobileNavOpen}
+          size="large"
+          sx={{
+            display: {
+              xs: 'inline-flex',
+              lg: 'none',
+            },
+          }}
+        >
+          <MenuIcon />
+        </IconButton>
       </Toolbar>
     </AppBar>
   );

@@ -1,4 +1,3 @@
-import { LoadingButton } from '@mui/lab';
 import {
   Box,
   Button,
@@ -7,12 +6,13 @@ import {
   DialogActions,
   DialogContent,
   DialogContentText,
+  type DialogProps,
   DialogTitle,
   Stack,
   TextField,
 } from '@mui/material';
 import React, {
-  MouseEvent, useCallback, useEffect, useState,
+  useCallback, useEffect, useState,
 } from 'react';
 import { useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -41,7 +41,10 @@ function LoginView() {
   const Alert = useAlert();
   const { t } = useTranslation('login');
 
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(() => (
+    !auth.authed && !!localStorage.getItem('user') && !new URLSearchParams(location.search).has('reset')
+  ));
+
   const [resetLoading, setResetLoading] = useState(false);
 
   const {
@@ -78,7 +81,6 @@ function LoginView() {
     const resetLink = new URLSearchParams(location.search).has('reset');
 
     if (!auth.authed && user && !resetLink) {
-      setLoading(true);
       auth
         .signin(user, token)
         .catch((error: unknown) => {
@@ -131,11 +133,15 @@ function LoginView() {
     control: resetControl,
   });
 
-  const closeResetDialog = useCallback((_: MouseEvent, reason?: string) => {
-    if (reason !== 'backdropClick') {
-      setResetDialogOpen(false);
-    }
+  const closeResetDialog = useCallback(() => {
+    setResetDialogOpen(false);
   }, []);
+
+  const onResetDialogClose: DialogProps['onClose'] = (_, reason) => {
+    if (reason !== 'backdropClick' && reason !== 'escapeKeyDown') {
+      closeResetDialog();
+    }
+  };
 
   const checkPasswords = useCallback(
     (value: string) => password === value,
@@ -202,11 +208,15 @@ function LoginView() {
 
   return (
     <Page title={`Fullstack Typescript Monorepo - ${t('login')}`}>
-      <Box display="flex" flexDirection="column" height="100%">
+      <Box sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        height: '100%',
+      }}>
         <Container maxWidth="sm" sx={{ textAlign: 'center' }}>
           <Logo sx={{ maxWidth: 200 }} />
           <form onSubmit={handleSubmit(onSubmit)}>
-            <Box mb={3}>
+            <Box sx={{ mb: 3 }}>
               <Text color="textPrimary" h2>
                 {t('signIn')}
               </Text>
@@ -223,8 +233,8 @@ function LoginView() {
               {...register('password', 'password', { required: true })}
               fullWidth
             />
-            <Box my={2}>
-              <LoadingButton
+            <Box sx={{ my: 2 }}>
+              <Button
                 color="primary"
                 loading={loading}
                 fullWidth
@@ -233,7 +243,7 @@ function LoginView() {
                 variant="contained"
               >
                 {t('signInNow')}
-              </LoadingButton>
+              </Button>
               <Button size="small" sx={{ mt: 2 }} onClick={resetPassword}>
                 {t('passwordForgotten')}
               </Button>
@@ -243,8 +253,7 @@ function LoginView() {
       </Box>
       <Dialog
         open={resetDialogOpen}
-        onClose={closeResetDialog}
-        disableEscapeKeyDown
+        onClose={onResetDialogClose}
       >
         <form onSubmit={resetHandleSubmit(resetOnSubmit)}>
           <DialogTitle>{t('changePassword')}</DialogTitle>
@@ -268,14 +277,14 @@ function LoginView() {
           </DialogContent>
           <DialogActions>
             <Button onClick={closeResetDialog}>{t('common:cancel')}</Button>
-            <LoadingButton
+            <Button
               color="primary"
               loading={resetLoading}
               type="submit"
               variant="contained"
             >
               {t('common:save')}
-            </LoadingButton>
+            </Button>
           </DialogActions>
         </form>
       </Dialog>

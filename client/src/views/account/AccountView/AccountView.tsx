@@ -12,10 +12,18 @@ function Account() {
     <Page title={t('account')}>
       <Container maxWidth="lg">
         <Grid container spacing={3}>
-          <Grid item lg={4} md={6} xs={12}>
+          <Grid size={{
+            xs: 12,
+            md: 6,
+            lg: 4,
+          }}>
             <Profile />
           </Grid>
-          <Grid item lg={8} md={6} xs={12}>
+          <Grid size={{
+            xs: 12,
+            md: 6,
+            lg: 8,
+          }}>
             <ProfileDetails />
           </Grid>
         </Grid>

@@ -7,10 +7,12 @@ function NotFoundView() {
   return (
     <Page title="404">
       <Box
-        display="flex"
-        flexDirection="column"
-        height="100%"
-        justifyContent="center"
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          height: '100%',
+          justifyContent: 'center',
+        }}
       >
         <Container maxWidth="md">
           <Text align="center" color="textPrimary" h1>
@@ -20,7 +22,7 @@ function NotFoundView() {
             ou either tried some shady route or you came here by mistake.{' '}
             Whichever it is, try using the navigation
           </Text>
-          <Box textAlign="center">
+          <Box sx={{ textAlign: 'center' }}>
             <Box
               alt="Under development"
               component="img"

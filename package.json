@@ -34,7 +34,7 @@
     "@types/node": "^24.0.0",
     "concurrently": "^10.1.0",
     "eslint": "^9.39.4",
-    "eslint-plugin-react-hooks": "^5.2.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.6.0",
     "rimraf": "^6.1.4",
     "typescript": "~5.9.3",

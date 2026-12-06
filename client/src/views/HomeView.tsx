@@ -48,7 +48,11 @@ function HomeView() {
           const Icon = display[key];
 
           return (
-            <Grid item xs={12} sm={6} md={4} key={key}>
+            <Grid size={{
+              xs: 12,
+              sm: 6,
+              md: 4,
+            }} key={key}>
               <Card sx={{
                 textAlign: 'center',
                 height: 1,
@@ -71,7 +75,7 @@ function HomeView() {
                     }} />
                   </CardMedia>
                   <CardContent>
-                    <Text h2 fontSize={40}>
+                    <Text h2 sx={{ fontSize: 40 }}>
                       {data[key]}
                     </Text>
                     <Text caption>{t(key)}</Text>
@@ -81,7 +85,10 @@ function HomeView() {
             </Grid>
           );
         })}
-        <Grid item xs={12} md={6}>
+        <Grid size={{
+          xs: 12,
+          md: 6,
+        }}>
           <Card sx={{ height: 1 }}>
             <CardContent>
               <Text h6>Lorem ipsum</Text>
@@ -95,7 +102,10 @@ function HomeView() {
             </CardContent>
           </Card>
         </Grid>
-        <Grid item xs={12} md={6}>
+        <Grid size={{
+          xs: 12,
+          md: 6,
+        }}>
           <Card sx={{ height: 1 }}>
             <CardContent>
               <Text h6>Dolor sit amet</Text>

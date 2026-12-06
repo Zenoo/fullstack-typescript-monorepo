@@ -1,8 +1,8 @@
 import { DEFAULT_LANGUAGE, Language } from '@fullstack-typescript-monorepo/core';
 import { Lang } from '@fullstack-typescript-monorepo/prisma';
-import { LoadingButton } from '@mui/lab';
 import {
   Box,
+  Button,
   Checkbox,
   Divider,
   FormControl,
@@ -126,7 +126,10 @@ function UserForm({ data }: Props) {
   return (
     <form autoComplete="off" onSubmit={handleSubmit(onSubmit)}>
       <Grid container spacing={3} sx={{ pb: 2 }}>
-        <Grid item xs={12} sm={6}>
+        <Grid size={{
+          xs: 12,
+          sm: 6,
+        }}>
           <FormControlLabel
             control={
               <Checkbox
@@ -137,7 +140,10 @@ function UserForm({ data }: Props) {
             label={t('giveAdminRights')}
           />
         </Grid>
-        <Grid item xs={12} sm={6}>
+        <Grid size={{
+          xs: 12,
+          sm: 6,
+        }}>
           <FormControl fullWidth>
             <InputLabel>{t('lang')}</InputLabel>
             <Select
@@ -152,34 +158,52 @@ function UserForm({ data }: Props) {
             </Select>
           </FormControl>
         </Grid>
-        <Grid item md={6} xs={12}>
+        <Grid size={{
+          xs: 12,
+          md: 6,
+        }}>
           <TextField
             {...register('login', 'text', { required: true })}
             fullWidth
           />
         </Grid>
-        <Grid item md={6} xs={12}>
+        <Grid size={{
+          xs: 12,
+          md: 6,
+        }}>
           <TextField {...register('password')} fullWidth />
         </Grid>
-        <Grid item md={6} xs={12}>
+        <Grid size={{
+          xs: 12,
+          md: 6,
+        }}>
           <TextField
             {...register('lastName', 'text', { required: true })}
             fullWidth
           />
         </Grid>
-        <Grid item md={6} xs={12}>
+        <Grid size={{
+          xs: 12,
+          md: 6,
+        }}>
           <TextField
             {...register('firstName', 'text', { required: true })}
             fullWidth
           />
         </Grid>
-        <Grid item md={6} xs={12}>
+        <Grid size={{
+          xs: 12,
+          md: 6,
+        }}>
           <TextField
             {...register('email', 'email', { required: true })}
             fullWidth
           />
         </Grid>
-        <Grid item md={6} xs={12}>
+        <Grid size={{
+          xs: 12,
+          md: 6,
+        }}>
           <TextField
             {...register('phone', 'tel', { required: true })}
             fullWidth
@@ -187,15 +211,19 @@ function UserForm({ data }: Props) {
         </Grid>
       </Grid>
       <Divider />
-      <Box display="flex" justifyContent="flex-end" p={2}>
-        <LoadingButton
+      <Box sx={{
+        display: 'flex',
+        justifyContent: 'flex-end',
+        p: 2,
+      }}>
+        <Button
           color="primary"
           loading={loading}
           type="submit"
           variant="contained"
         >
           {t('common:save')}
-        </LoadingButton>
+        </Button>
       </Box>
     </form>
   );

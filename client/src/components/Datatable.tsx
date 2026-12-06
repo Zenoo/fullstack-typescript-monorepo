@@ -51,7 +51,6 @@ function Datatable<DataType extends WithId, Model extends WithId>({
   const alert = useAlert();
   const { t } = useTranslation('table');
   const { language } = useLanguage();
-  const [loading, setLoading] = useState(true);
 
   const [pagination, setPagination] = useState<GridPaginationModel>({
     page: 0,
@@ -96,29 +95,36 @@ function Datatable<DataType extends WithId, Model extends WithId>({
     };
   }, [filter, pagination, sort]);
 
+  const request = useMemo(() => ({
+    alert,
+    getter,
+    tableState,
+    revision,
+  }), [alert, getter, tableState, revision]);
+
+  const [completedRequest, setCompletedRequest] = useState<typeof request>();
+
   useEffect(() => {
     let current = true;
 
-    setLoading(true);
-
-    getter(tableState).then(data => {
+    request.getter(request.tableState).then(data => {
       if (current) {
         setResult(data);
       }
     }).catch(error => {
       if (current) {
-        catchError(alert)(error);
+        catchError(request.alert)(error);
       }
     }).finally(() => {
       if (current) {
-        setLoading(false);
+        setCompletedRequest(request);
       }
     });
 
     return () => {
       current = false;
     };
-  }, [alert, getter, revision, tableState]);
+  }, [request]);
 
   return (
     <Box sx={{
@@ -133,7 +139,7 @@ function Datatable<DataType extends WithId, Model extends WithId>({
         rows={result.data}
         rowCount={result.count}
         localeText={localeText}
-        loading={loading}
+        loading={completedRequest !== request}
         paginationMode="server"
         sortingMode="server"
         filterMode="server"

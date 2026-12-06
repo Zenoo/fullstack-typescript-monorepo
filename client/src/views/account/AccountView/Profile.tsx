@@ -17,7 +17,11 @@ function Profile({ ...rest }) {
   return (
     <Card {...rest}>
       <CardContent>
-        <Box alignItems="center" display="flex" flexDirection="column">
+        <Box sx={{
+          alignItems: 'center',
+          display: 'flex',
+          flexDirection: 'column',
+        }}>
           <Avatar
             sx={{
               height: 100,

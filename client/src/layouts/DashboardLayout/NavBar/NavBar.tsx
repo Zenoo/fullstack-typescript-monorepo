@@ -6,12 +6,13 @@ import {
   Collapse,
   Divider,
   Drawer,
-  Hidden,
   IconButton,
   List,
   SvgIconTypeMap,
   Toolbar,
   Tooltip,
+  useMediaQuery,
+  useTheme,
 } from '@mui/material';
 import React, {
   useCallback, useEffect, useMemo, useState,
@@ -29,11 +30,6 @@ interface Props {
   openMobile: boolean;
 }
 
-interface OpenState {
-  title: string;
-  open: boolean;
-}
-
 interface MenuItem {
   href?: string;
   icon: OverridableComponent<SvgIconTypeMap<Record<string, unknown>, 'svg'>> & {
@@ -46,7 +42,8 @@ interface MenuItem {
 }
 
 function NavBar({ onMobileClose, openMobile }: Props) {
-  const location = useLocation();
+  const { pathname } = useLocation();
+  const desktop = useMediaQuery(useTheme().breakpoints.up('lg'));
 
   const [minimized, setMinimized] = useState(
     localStorage.getItem('menu:minimized') === 'true',
@@ -95,8 +92,50 @@ function NavBar({ onMobileClose, openMobile }: Props) {
     [auth.user.admin, t],
   );
 
-  const [open, setOpen] = useState<OpenState[]>([]);
-  const [selected, setSelected] = useState('');
+  const route = useMemo(() => {
+    const expanded: string[] = [];
+    let selected = '';
+
+    function visit(item: MenuItem): boolean {
+      const id = item.id || item.title;
+      const matchingChildren = item.nestedList?.map(visit);
+
+      if (matchingChildren?.some(Boolean)) {
+        expanded.push(id);
+
+        return true;
+      }
+
+      if (item.href === pathname) {
+        selected = id;
+
+        return true;
+      }
+
+      return false;
+    }
+
+    items.forEach(visit);
+
+    return {
+      expanded,
+      selected,
+    };
+  }, [items, pathname]);
+
+  const [menu, setMenu] = useState(() => ({
+    route,
+    expanded: new Set(route.expanded),
+    selected: route.selected,
+  }));
+
+  if (menu.route !== route) {
+    setMenu({
+      route,
+      expanded: new Set([...menu.expanded, ...route.expanded]),
+      selected: route.selected || menu.selected,
+    });
+  }
 
   /**
    * Enlarge/Retract the menu
@@ -108,107 +147,42 @@ function NavBar({ onMobileClose, openMobile }: Props) {
     setMinimized(!minimized);
   }, [minimized]);
 
-  const handleOpen = useCallback(
-    (title: string) => () => {
-      const tempOpen = open.map(item => {
-        if (item.title === title) {
-          return {
-            title,
-            open: !item.open,
-          };
-        }
+  const handleOpen = useCallback((title: string) => () => {
+    setMenu(previous => {
+      const expanded = new Set(previous.expanded);
 
-        return item;
-      });
+      if (expanded.has(title)) {
+        expanded.delete(title);
+      } else {
+        expanded.add(title);
+      }
 
-      setOpen(tempOpen);
-      setSelected(title);
-    },
-    [open],
-  );
+      return {
+        ...previous,
+        expanded,
+        selected: title,
+      };
+    });
+  }, []);
 
   useEffect(() => {
     if (!openMobile && onMobileClose) {
       onMobileClose();
     }
-  }, [location.pathname, onMobileClose, openMobile]);
-
-  // Pre open nested lists depending on the current path + set selected item
-  useEffect(() => {
-    const path = location.pathname;
-
-    setOpen(prev =>
-      items.reduce<OpenState[]>((acc, curr) => {
-        const id = curr.id || curr.title;
-        let foundNested = false;
-
-        if (curr.nestedList) {
-          curr.nestedList.forEach(nestedItem => {
-            const nestedId = nestedItem.id || nestedItem.title;
-            let foundNestedNested = false;
-
-            if (nestedItem.nestedList) {
-              nestedItem.nestedList.forEach(nestedNestedItem => {
-                if (nestedNestedItem.href && path === nestedNestedItem.href) {
-                  foundNestedNested = true;
-                  acc.push({
-                    title: nestedId,
-                    open: true,
-                  });
-                  setSelected(nestedNestedItem.id || nestedNestedItem.title);
-                }
-              });
-
-              if (!foundNestedNested) {
-                acc.push({
-                  title: nestedId,
-                  open: (prev.find(p => p.title === nestedId) || { open: false })
-                    .open,
-                });
-              }
-            } else if (nestedItem.href && path === nestedItem.href) {
-              setSelected(nestedId);
-            }
-
-            if (
-              (nestedItem.href && path === nestedItem.href) ||
-              foundNestedNested
-            ) {
-              foundNested = true;
-              acc.push({
-                title: id,
-                open: true,
-              });
-
-              if (!foundNestedNested) {
-                setSelected(nestedId);
-              }
-            }
-          });
-
-          if (!foundNested) {
-            acc.push({
-              title: id,
-              open: (prev.find(p => p.title === id) || { open: false }).open,
-            });
-          }
-        } else if (curr.href && curr.href === path) {
-          setSelected(id);
-        }
-
-        return acc;
-      }, []),
-    );
-  }, [items, location.pathname]);
+  }, [pathname, onMobileClose, openMobile]);
 
   const content = (
-    <Box display="flex" flexDirection="column" height="100%">
+    <Box sx={{
+      display: 'flex',
+      flexDirection: 'column',
+      height: '100%',
+    }}>
       <Box
-        alignItems="center"
-        display="flex"
-        flexDirection="column"
-        justifyContent="center"
         sx={{
+          alignItems: 'center',
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'center',
           minHeight: 8 * 6,
         }}
       >
@@ -220,23 +194,25 @@ function NavBar({ onMobileClose, openMobile }: Props) {
       </Box>
       <Divider />
 
-      <Hidden lgUp>
-        <Toolbar>
-          <RouterLink to="/app/account">
-            <IconButton size="large">
-              <Tooltip title="Account">
-                <Person />
+      {!desktop && (
+        <>
+          <Toolbar>
+            <RouterLink to="/app/account">
+              <IconButton size="large">
+                <Tooltip title="Account">
+                  <Person />
+                </Tooltip>
+              </IconButton>
+            </RouterLink>
+            <IconButton color="inherit" size="large">
+              <Tooltip title="Logout">
+                <Input />
               </Tooltip>
             </IconButton>
-          </RouterLink>
-          <IconButton color="inherit" size="large">
-            <Tooltip title="Logout">
-              <Input />
-            </Tooltip>
-          </IconButton>
-        </Toolbar>
-        <Divider />
-      </Hidden>
+          </Toolbar>
+          <Divider />
+        </>
+      )}
 
       <Box sx={{ p: 0 }}>
         <List sx={{
@@ -253,20 +229,13 @@ function NavBar({ onMobileClose, openMobile }: Props) {
                     minimized={minimized && !openMobile}
                     notifications={item.notifications}
                     onClick={handleOpen(item.id || item.title)}
-                    selected={selected === (item.id || item.title)}
+                    selected={menu.selected === (item.id || item.title)}
                     title={minimized && !openMobile ? '' : item.title}
                     hasChildren={!!item.nestedList}
                   />
                   {item.nestedList ? (
                     <Collapse
-                      in={
-                        (
-                          open.find(
-                            nestedList =>
-                              nestedList.title === (item.id || item.title),
-                          ) || { open: false }
-                        ).open
-                      }
+                      in={menu.expanded.has(item.id || item.title)}
                       timeout="auto"
                       unmountOnExit
                     >
@@ -288,7 +257,7 @@ function NavBar({ onMobileClose, openMobile }: Props) {
                                 nestedItem.id || nestedItem.title,
                               )}
                               selected={
-                                selected === (nestedItem.id || nestedItem.title)
+                                menu.selected === (nestedItem.id || nestedItem.title)
                               }
                               title={
                                 minimized && !openMobile ? '' : nestedItem.title
@@ -297,15 +266,7 @@ function NavBar({ onMobileClose, openMobile }: Props) {
                             />
                             {nestedItem.nestedList ? (
                               <Collapse
-                                in={
-                                  (
-                                    open.find(
-                                      nestedList =>
-                                        nestedList.title ===
-                                        (nestedItem.id || nestedItem.title),
-                                    ) || { open: false }
-                                  ).open
-                                }
+                                in={menu.expanded.has(nestedItem.id || nestedItem.title)}
                                 timeout="auto"
                                 unmountOnExit
                               >
@@ -322,7 +283,7 @@ function NavBar({ onMobileClose, openMobile }: Props) {
                                         key={nestedNestedItem.title}
                                         minimized={minimized && !openMobile}
                                         selected={
-                                          selected ===
+                                          menu.selected ===
                                           (nestedNestedItem.id ||
                                             nestedNestedItem.title)
                                         }
@@ -351,8 +312,12 @@ function NavBar({ onMobileClose, openMobile }: Props) {
           )}
         </List>
       </Box>
-      <Box flexGrow={1} />
-      <Box bgcolor="background.dark" m={2} p={2}>
+      <Box sx={{ flexGrow: 1 }} />
+      <Box sx={{
+        bgcolor: 'background.dark',
+        m: 2,
+        p: 2,
+      }}>
         {!minimized && !openMobile && (
           <Text align="center" body2>
             PREVIEW - v{Version}
@@ -364,7 +329,7 @@ function NavBar({ onMobileClose, openMobile }: Props) {
 
   return (
     <>
-      <Hidden lgUp>
+      {!desktop && (
         <Drawer
           anchor="left"
           onClose={onMobileClose}
@@ -379,44 +344,46 @@ function NavBar({ onMobileClose, openMobile }: Props) {
         >
           {content}
         </Drawer>
-      </Hidden>
-      <Hidden lgDown>
-        <Tooltip title={minimized ? t('maximize') : t('minimize')}>
-          <IconButton
-            onClick={handleMenuResize}
-            size="large"
+      )}
+      {desktop && (
+        <>
+          <Tooltip title={minimized ? t('maximize') : t('minimize')}>
+            <IconButton
+              onClick={handleMenuResize}
+              size="large"
+              sx={{
+                position: 'absolute',
+                top: 8 * 8,
+                left: 8 * 1,
+                zIndex: 1201,
+              }}
+            >
+              {minimized ? <Menu /> : <MenuOpen />}
+            </IconButton>
+          </Tooltip>
+          <Drawer
+            anchor="left"
+            open
             sx={{
-              position: 'absolute',
-              top: 8 * 8,
-              left: 8 * 1,
-              zIndex: 1201,
+              '& .MuiDrawer-paper': {
+                width: 8 * 32,
+                height: 'calc(100% - 64px)',
+                position: 'relative',
+                mt: 8,
+                ...(minimized
+                  ? {
+                    width: 8 * 8,
+                    overflow: 'hidden',
+                  }
+                  : null),
+              },
             }}
+            variant="persistent"
           >
-            {minimized ? <Menu /> : <MenuOpen />}
-          </IconButton>
-        </Tooltip>
-        <Drawer
-          anchor="left"
-          open
-          sx={{
-            '& .MuiDrawer-paper': {
-              width: 8 * 32,
-              height: 'calc(100% - 64px)',
-              position: 'relative',
-              mt: 8,
-              ...(minimized
-                ? {
-                  width: 8 * 8,
-                  overflow: 'hidden',
-                }
-                : null),
-            },
-          }}
-          variant="persistent"
-        >
-          {content}
-        </Drawer>
-      </Hidden>
+            {content}
+          </Drawer>
+        </>
+      )}
     </>
   );
 }

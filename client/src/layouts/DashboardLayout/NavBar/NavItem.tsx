@@ -76,8 +76,8 @@ function NavItem({
   return (
     <ListItem
       disableGutters
-      selected={selected}
       sx={{
+        bgcolor: selected ? 'action.selected' : undefined,
         display: 'flex',
         py: 0,
         width: 1,
