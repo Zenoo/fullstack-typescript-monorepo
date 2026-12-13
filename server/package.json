@@ -41,7 +41,7 @@
     "@types/express": "^4.17.13",
     "@types/nodemailer": "^8.0.0",
     "prisma": "6.19.3",
-    "tsc-watch": "^6.3.1",
+    "tsc-watch": "^7.2.1",
     "@prisma/client": "6.19.3"
   },
   "type": "module"
